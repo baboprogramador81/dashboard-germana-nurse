@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard · Germana Oliveira | Nurse</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0f1a;
+    --surface: #111827;
+    --surface2: #1a2336;
+    --border: #1f2d47;
+    --teal: #2dd4bf;
+    --teal-dim: #1a7a6e;
+    --gold: #d4a855;
+    --gold-dim: #7d6130;
+    --rose: #f472b6;
+    --text: #e8edf5;
+    --muted: #7b8fa8;
+    --soft: #c5d2e0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    font-weight: 400;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 0%, rgba(45,212,191,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(212,168,85,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 40px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--teal);
+    background: rgba(45,212,191,0.1);
+    border: 1px solid rgba(45,212,191,0.25);
+    padding: 4px 10px;
+    border-radius: 20px;
+    width: fit-content;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 4vw, 34px);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  h1 span {
+    color: var(--teal);
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .subtitle::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    background: var(--teal-dim);
+    border-radius: 50%;
+  }
+
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .period-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .period-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    color: var(--gold);
+  }
+
+  /* ── DATE FILTER ── */
+  .filter-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 24px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .filter-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .date-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+
+  .pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .pill:hover {
+    border-color: var(--teal-dim);
+    color: var(--teal);
+  }
+
+  .pill.active {
+    background: rgba(45,212,191,0.12);
+    border-color: var(--teal);
+    color: var(--teal);
+  }
+
+  .date-inputs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .date-inputs input[type="date"] {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    padding: 6px 10px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .date-inputs input[type="date"]:focus {
+    border-color: var(--teal);
+  }
+
+  .date-sep { color: var(--muted); font-size: 12px; }
+
+  .btn-apply {
+    padding: 7px 16px;
+    border-radius: 8px;
+    background: var(--teal);
+    color: #0a0f1a;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-apply:hover { opacity: 0.85; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── KPI GRID ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 18px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .kpi-card:hover {
+    border-color: rgba(45,212,191,0.3);
+    transform: translateY(-2px);
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .kpi-card.primary::before { background: linear-gradient(90deg, var(--teal), transparent); }
+  .kpi-card.gold::before { background: linear-gradient(90deg, var(--gold), transparent); }
+  .kpi-card.rose::before { background: linear-gradient(90deg, var(--rose), transparent); }
+  .kpi-card.dim::before { background: linear-gradient(90deg, var(--muted), transparent); }
+
+  .kpi-icon {
+    font-size: 18px;
+    margin-bottom: 10px;
+    opacity: 0.9;
+  }
+
+  .kpi-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .kpi-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text);
+    transition: color 0.3s;
+  }
+
+  .kpi-card.primary .kpi-value { color: var(--teal); }
+  .kpi-card.gold .kpi-value { color: var(--gold); }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── CHARTS GRID ── */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+
+  .chart-card.full {
+    grid-column: 1 / -1;
+  }
+
+  .chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .chart-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .chart-meta {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .chart-body {
+    position: relative;
+    height: 200px;
+  }
+
+  .chart-body.tall {
+    height: 240px;
+  }
+
+  /* ── BREAKDOWN TABLE ── */
+  .breakdown-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .breakdown-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+
+  .breakdown-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .breakdown-row:last-child { border-bottom: none; }
+
+  .breakdown-bar-wrap {
+    flex: 1;
+    height: 5px;
+    background: var(--surface2);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .breakdown-bar {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--teal), var(--teal-dim));
+    transition: width 0.8s cubic-bezier(.4,0,.2,1);
+  }
+
+  .breakdown-bar.gold {
+    background: linear-gradient(90deg, var(--gold), var(--gold-dim));
+  }
+
+  .breakdown-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--soft);
+    min-width: 42px;
+  }
+
+  .breakdown-val {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--teal);
+    min-width: 50px;
+    text-align: right;
+  }
+
+  .breakdown-val.gold { color: var(--gold); }
+  .breakdown-val.muted { color: var(--muted); }
+
+  /* ── GENDER SPLIT ── */
+  .gender-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .gender-block {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .gender-emoji { font-size: 24px; margin-bottom: 6px; }
+
+  .gender-name {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .gender-val-primary {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .gender-val-primary.teal { color: var(--teal); }
+  .gender-val-primary.gold { color: var(--gold); }
+
+  .gender-val-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .footer-brand {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .footer-brand strong {
+    color: var(--teal);
+    font-weight: 600;
+  }
+
+  .footer-note {
+    font-size: 10px;
+    color: rgba(123,143,168,0.6);
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .charts-grid, .breakdown-grid {
+      grid-template-columns: 1fr;
+    }
+    .chart-card.full { grid-column: 1; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .gender-split { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <div class="badge">Relatório Parcial · Meta Ads</div>
+      <h1>Germana Oliveira <span>| Nurse</span></h1>
+      <div class="subtitle">SEGUIDORES | TOPO · Enfermeiros Formados</div>
+    </div>
+    <div class="header-right">
+      <div class="period-label">Período do relatório</div>
+      <div class="period-value" id="period-display">30 mar – 05 abr 2026</div>
+    </div>
+  </header>
+
+  <!-- DATE FILTER -->
+  <div class="filter-bar">
+    <span class="filter-label">Filtrar período</span>
+    <div class="date-pills">
+      <button class="pill active" onclick="applyPreset(this,'2026-03-31','2026-04-05')">Últimos 6 dias</button>
+      <button class="pill" onclick="applyPreset(this,'2026-04-01','2026-04-05')">Últimos 5 dias</button>
+      <button class="pill" onclick="applyPreset(this,'2026-04-03','2026-04-05')">Últimos 3 dias</button>
+      <button class="pill" onclick="applyPreset(this,'2026-03-31','2026-04-05')">Período completo</button>
+    </div>
+    <div class="date-inputs">
+      <input type="date" id="dt-start" value="2026-03-31" min="2026-03-31" max="2026-04-05">
+      <span class="date-sep">→</span>
+      <input type="date" id="dt-end" value="2026-04-05" min="2026-03-31" max="2026-04-05">
+      <button class="btn-apply" onclick="applyCustom()">Aplicar</button>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="section-title">Visão Geral</div>
+  <div class="kpi-grid" id="kpi-grid">
+    <!-- rendered by JS -->
+  </div>
+
+  <!-- CHARTS -->
+  <div class="section-title">Evolução Diária</div>
+  <div class="charts-grid">
+    <div class="chart-card full">
+      <div class="chart-header">
+        <div class="chart-title">Investimento vs Resultados por dia</div>
+        <div class="chart-meta" id="chart-meta">USD · Conversas iniciadas</div>
+      </div>
+      <div class="chart-body tall">
+        <canvas id="chartDaily"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Impressões diárias</div>
+      </div>
+      <div class="chart-body">
+        <canvas id="chartImpressions"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Reprod. 50% do vídeo</div>
+      </div>
+      <div class="chart-body">
+        <canvas id="chartVideo"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- BREAKDOWNS -->
+  <div class="section-title">Segmentações</div>
+  <div class="breakdown-grid">
+
+    <!-- Age breakdown -->
+    <div class="breakdown-card">
+      <div class="chart-header">
+        <div class="chart-title">Faixa Etária</div>
+        <div class="chart-meta">Impressões & Resultados</div>
+      </div>
+      <div id="age-breakdown"></div>
+    </div>
+
+    <!-- Gender breakdown -->
+    <div class="breakdown-card">
+      <div class="chart-header">
+        <div class="chart-title">Gênero</div>
+        <div class="chart-meta">Investimento & Conversas</div>
+      </div>
+
+      <div class="gender-split">
+        <div class="gender-block">
+          <div class="gender-emoji">👩‍⚕️</div>
+          <div class="gender-name">Feminino</div>
+          <div class="gender-val-primary teal">$3,81</div>
+          <div class="gender-val-sub">USD investido</div>
+          <div style="margin-top:10px">
+            <div class="gender-val-primary teal" style="font-size:18px">5</div>
+            <div class="gender-val-sub">conversas · 83%</div>
+          </div>
+        </div>
+        <div class="gender-block">
+          <div class="gender-emoji">👨‍⚕️</div>
+          <div class="gender-name">Masculino</div>
+          <div class="gender-val-primary gold">$2,19</div>
+          <div class="gender-val-sub">USD investido</div>
+          <div style="margin-top:10px">
+            <div class="gender-val-primary gold" style="font-size:18px">1</div>
+            <div class="gender-val-sub">conversa · 17%</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px">
+        <div class="breakdown-row" style="border-bottom:none; padding:0;">
+          <span class="breakdown-label" style="color:var(--teal)">Feminino</span>
+          <div class="breakdown-bar-wrap">
+            <div class="breakdown-bar" style="width:63.5%"></div>
+          </div>
+          <span class="breakdown-val">63,5%</span>
+        </div>
+        <div class="breakdown-row" style="border-bottom:none; padding:6px 0 0;">
+          <span class="breakdown-label" style="color:var(--gold)">Masculino</span>
+          <div class="breakdown-bar-wrap">
+            <div class="breakdown-bar gold" style="width:36.5%"></div>
+          </div>
+          <span class="breakdown-val gold">36,5%</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">Produzido por <strong>@soufabiocarvalho</strong> · Fábio Group Park</div>
+    <div class="footer-note">Dados: Meta Ads Manager · Campanha SEGUIDORES | TOPO</div>
+  </footer>
+
+</div>
+
+<script>
+// ─── RAW DATA ───────────────────────────────────────────────
+const RAW = [
+  { date: '2026-03-31', spend: 1.09, results: 2, impressoes: 303, reprod50: 12 },
+  { date: '2026-04-01', spend: 0.92, results: 1, impressoes: 208, reprod50: 10 },
+  { date: '2026-04-02', spend: 1.20, results: 0, impressoes: 177, reprod50:  8 },
+  { date: '2026-04-03', spend: 0.81, results: 1, impressoes: 175, reprod50:  8 },
+  { date: '2026-04-04', spend: 0.84, results: 1, impressoes: 219, reprod50: 13 },
+  { date: '2026-04-05', spend: 1.14, results: 1, impressoes: 256, reprod50:  6 },
+];
+
+const AGE_DATA = [
+  { age: '25–34', impressoes: 385, results: 0,  spend: 1.06 },
+  { age: '35–44', impressoes: 489, results: 3,  spend: 2.36 },
+  { age: '45–54', impressoes: 325, results: 2,  spend: 1.88 },
+  { age: '55–64', impressoes: 109, results: 1,  spend: 0.59 },
+  { age: '65+',   impressoes:  30, results: 0,  spend: 0.11 },
+];
+
+// ─── FILTER STATE ───────────────────────────────────────────
+let filteredData = [...RAW];
+
+function filterData(start, end) {
+  filteredData = RAW.filter(d => d.date >= start && d.date <= end);
+  updateAll();
+}
+
+function formatDateLabel(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00');
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+}
+
+function formatPeriodDisplay(start, end) {
+  const s = new Date(start + 'T12:00:00');
+  const e = new Date(end + 'T12:00:00');
+  const fmt = d => d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  return fmt(s) + ' – ' + fmt(e);
+}
+
+// ─── PRESET / CUSTOM ────────────────────────────────────────
+function applyPreset(btn, start, end) {
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('dt-start').value = start;
+  document.getElementById('dt-end').value = end;
+  document.getElementById('period-display').textContent = formatPeriodDisplay(start, end);
+  filterData(start, end);
+}
+
+function applyCustom() {
+  const start = document.getElementById('dt-start').value;
+  const end   = document.getElementById('dt-end').value;
+  if (!start || !end || start > end) return;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  document.getElementById('period-display').textContent = formatPeriodDisplay(start, end);
+  filterData(start, end);
+}
+
+// ─── COMPUTE AGGREGATES ─────────────────────────────────────
+function getAgg() {
+  const n = filteredData.length;
+  if (n === 0) return null;
+  const spend    = filteredData.reduce((s,d) => s + d.spend, 0);
+  const results  = filteredData.reduce((s,d) => s + d.results, 0);
+  const impressoes = filteredData.reduce((s,d) => s + d.impressoes, 0);
+  const reprod50 = filteredData.reduce((s,d) => s + d.reprod50, 0);
+  // Fixed totals from full period
+  const alcance  = 1085;
+  const ctr      = 3.064;
+  const cpm      = 4.484;
+  const freq     = 1.233;
+  const cpc      = 0.429;
+  const cpr      = results > 0 ? spend / results : 0;
+  return { spend, results, impressoes, reprod50, alcance, ctr, cpm, freq, cpc, cpr };
+}
+
+// ─── RENDER KPIs ────────────────────────────────────────────
+function renderKPIs() {
+  const a = getAgg();
+  if (!a) return;
+
+  const cards = [
+    { label: 'Investimento', value: `$${a.spend.toFixed(2)}`, sub: 'USD gasto', cls: 'gold', icon: '💰' },
+    { label: 'Resultados', value: a.results, sub: 'Conversas iniciadas', cls: 'primary', icon: '💬' },
+    { label: 'Custo por Resultado', value: a.results > 0 ? `$${a.cpr.toFixed(2)}` : '—', sub: 'USD por conversa', cls: 'primary', icon: '🎯' },
+    { label: 'Impressões', value: a.impressoes.toLocaleString('pt-BR'), sub: 'Exibições totais', cls: 'dim', icon: '👁' },
+    { label: 'Alcance', value: (1085).toLocaleString('pt-BR'), sub: 'Pessoas únicas', cls: 'dim', icon: '📡' },
+    { label: 'CTR Geral', value: `${a.ctr.toFixed(2)}%`, sub: 'Taxa de cliques', cls: 'primary', icon: '🖱' },
+    { label: 'CPM', value: `$${a.cpm.toFixed(2)}`, sub: 'Custo por 1.000', cls: 'gold', icon: '📊' },
+    { label: 'Frequência', value: a.freq.toFixed(2), sub: 'Média de exibições', cls: 'dim', icon: '🔁' },
+    { label: 'Reprod. 50% Vídeo', value: a.reprod50, sub: 'Visualizações 50%', cls: 'rose', icon: '🎬' },
+  ];
+
+  document.getElementById('kpi-grid').innerHTML = cards.map(c => `
+    <div class="kpi-card ${c.cls}">
+      <div class="kpi-icon">${c.icon}</div>
+      <div class="kpi-label">${c.label}</div>
+      <div class="kpi-value">${c.value}</div>
+      <div class="kpi-sub">${c.sub}</div>
+    </div>
+  `).join('');
+}
+
+// ─── CHARTS ─────────────────────────────────────────────────
+let chartDaily, chartImpressions, chartVideo;
+
+const CHART_DEFAULTS = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: {
+      labels: { color: '#7b8fa8', font: { family: 'DM Sans', size: 11 }, boxWidth: 12 }
+    },
+    tooltip: {
+      backgroundColor: '#111827',
+      borderColor: '#1f2d47',
+      borderWidth: 1,
+      titleColor: '#e8edf5',
+      bodyColor: '#c5d2e0',
+      titleFont: { family: 'DM Sans', weight: '600' },
+      bodyFont: { family: 'DM Sans' },
+    }
+  },
+  scales: {
+    x: {
+      grid: { color: 'rgba(31,45,71,0.6)', drawBorder: false },
+      ticks: { color: '#7b8fa8', font: { family: 'DM Sans', size: 11 } }
+    },
+    y: {
+      grid: { color: 'rgba(31,45,71,0.6)', drawBorder: false },
+      ticks: { color: '#7b8fa8', font: { family: 'DM Sans', size: 11 } }
+    }
+  }
+};
+
+function initCharts() {
+  const labels = filteredData.map(d => formatDateLabel(d.date));
+
+  // Daily: spend + results
+  chartDaily = new Chart(document.getElementById('chartDaily'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Investimento (USD)',
+          data: filteredData.map(d => d.spend),
+          backgroundColor: 'rgba(45,212,191,0.25)',
+          borderColor: '#2dd4bf',
+          borderWidth: 2,
+          borderRadius: 6,
+          yAxisID: 'y',
+        },
+        {
+          label: 'Resultados',
+          data: filteredData.map(d => d.results),
+          type: 'line',
+          borderColor: '#d4a855',
+          backgroundColor: 'rgba(212,168,85,0.15)',
+          borderWidth: 2.5,
+          pointBackgroundColor: '#d4a855',
+          pointRadius: 5,
+          tension: 0.4,
+          fill: true,
+          yAxisID: 'y1',
+        }
+      ]
+    },
+    options: {
+      ...CHART_DEFAULTS,
+      scales: {
+        x: CHART_DEFAULTS.scales.x,
+        y: {
+          ...CHART_DEFAULTS.scales.y,
+          position: 'left',
+          title: { display: true, text: 'USD', color: '#7b8fa8', font: { family:'DM Sans', size:10 } }
+        },
+        y1: {
+          ...CHART_DEFAULTS.scales.y,
+          position: 'right',
+          grid: { drawOnChartArea: false },
+          title: { display: true, text: 'Resultados', color: '#7b8fa8', font: { family:'DM Sans', size:10 } },
+          ticks: { ...CHART_DEFAULTS.scales.y.ticks, stepSize: 1 }
+        }
+      }
+    }
+  });
+
+  // Impressions
+  chartImpressions = new Chart(document.getElementById('chartImpressions'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Impressões',
+        data: filteredData.map(d => d.impressoes),
+        borderColor: '#2dd4bf',
+        backgroundColor: 'rgba(45,212,191,0.1)',
+        borderWidth: 2,
+        pointBackgroundColor: '#2dd4bf',
+        pointRadius: 4,
+        fill: true,
+        tension: 0.4,
+      }]
+    },
+    options: { ...CHART_DEFAULTS }
+  });
+
+  // Video
+  chartVideo = new Chart(document.getElementById('chartVideo'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Reprod. 50%',
+        data: filteredData.map(d => d.reprod50),
+        backgroundColor: 'rgba(244,114,182,0.3)',
+        borderColor: '#f472b6',
+        borderWidth: 2,
+        borderRadius: 6,
+      }]
+    },
+    options: { ...CHART_DEFAULTS }
+  });
+}
+
+function updateCharts() {
+  const labels = filteredData.map(d => formatDateLabel(d.date));
+
+  chartDaily.data.labels = labels;
+  chartDaily.data.datasets[0].data = filteredData.map(d => d.spend);
+  chartDaily.data.datasets[1].data = filteredData.map(d => d.results);
+  chartDaily.update();
+
+  chartImpressions.data.labels = labels;
+  chartImpressions.data.datasets[0].data = filteredData.map(d => d.impressoes);
+  chartImpressions.update();
+
+  chartVideo.data.labels = labels;
+  chartVideo.data.datasets[0].data = filteredData.map(d => d.reprod50);
+  chartVideo.update();
+}
+
+// ─── AGE BREAKDOWN ──────────────────────────────────────────
+function renderAgeBreakdown() {
+  const maxImp = Math.max(...AGE_DATA.map(d => d.impressoes));
+  const html = AGE_DATA.map(d => `
+    <div class="breakdown-row">
+      <span class="breakdown-label">${d.age}</span>
+      <div class="breakdown-bar-wrap">
+        <div class="breakdown-bar" style="width:${(d.impressoes/maxImp*100).toFixed(1)}%"></div>
+      </div>
+      <span class="breakdown-val muted">${d.impressoes.toLocaleString('pt-BR')}</span>
+      <span class="breakdown-val">${d.results > 0 ? d.results + ' ✦' : '—'}</span>
+    </div>
+  `).join('');
+  document.getElementById('age-breakdown').innerHTML = html;
+}
+
+// ─── UPDATE ALL ─────────────────────────────────────────────
+function updateAll() {
+  renderKPIs();
+  updateCharts();
+}
+
+// ─── INIT ────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  renderKPIs();
+  initCharts();
+  renderAgeBreakdown();
+});
+</script>
+</body>
+</html>
